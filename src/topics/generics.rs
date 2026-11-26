@@ -1,30 +1,36 @@
-// A isimli concrete(somut) bir tip tanımlıyoruz.
-// Tamamen boş
-struct A;
+// ============================================================
+// KONU     : Genel Türler (Generics)
+// KAYNAK   : https://doc.rust-lang.org/book/ch6-4-generics.html
+// AÇIKLAMA : Bu dosya, Rust'taki genel programlama yapısını gösterir. 
+//            Generic parametreler (`<T>`) sayesinde, bir fonksiyon veya yapı, 
+//            hangi tipte veriyle çalışacağını derleme zamanında belirleyebilir, 
+//            bu da kodun yeniden kullanılabilirliğini artırır.
+// ============================================================
 
-// Single() ifadesi A ifadesinin etrafında bir wrapper ifadesidir
-// Single() ifadesi sadece A isimli tip ile kullanılabilir Generic ifadesi değildir.
-struct Single(A);
+// A: Basit bir 'concrete' (somut) yapıdır. Bu yapı sadece bu dosya içinde ve spesifik durumlarda kullanılır.
+struct A; 
 
-// <T> burada T'nin ilk kullamınıdan önce geliyor
-// SingleGen bir generic tiptir, T ise henüz bilinmeyen bir tip parametresidir. Her değeri alabilir.
-// T yerine her değer kullanılabilir. Hatta başka bir concrete tip olan A gibi ifadeler de kullanılabilir.
+// Single: Sadece 'A' tipini tutmak üzere tasarlanmış wrapper struct.
+struct Single(A); // Yapının içine A tipi sarılır (Wrapper).
 
-struct SingleGen<T>(T);
+// SingleGen: Birden fazla, genel (generic) türü kabul eden bir yapıdır.
+struct SingleGen<T>(T); // <T> parametresi sayesinde bu yapı, T tipinden herhangi bir veri tutabilir.
 
 fn execute_generics_sample() {
-    // Single ifadesi concrete bir tiptir ve yalnızca A değeri alır
-    // Single ifadesinin içerisinde i32 tipinde 5 gibi bir değer yazdığında bu struct yapısı çalışmaz
-    let _s = Single(A);
+    println!("--- Generic Yapı Örneği ---");
+    
+    // 1. Concrete Tip Kullanımı: Bu yapının sadece 'A' ile kullanılması gerektiğini gösterir.
+    let _s = Single(A); // Sadece A tipini içeren bir örnek oluşturuldu.
 
-    // tip parametresi açıkça - explicitly belirtilmiş ve SingleGen<char> yapısındadır
-    // değişken tipini biz belirtiyoruz.
-    let _char: SingleGen<char> = SingleGen('a');
+    // 2. Explicit Parametre Belirtme (Explicit Type Parameter): Hangi türü kullandığımızı açıkça belirtiyoruz.
+    // Bu, derleyiciye T'nin char olduğunu söylüyoruz.
+    let _char: SingleGen<char> = SingleGen('a'); // Tek bir karakter (char) tutar.
 
-    // tip parametresi örtük - implicit şekilde belirtilmiş.
-    // Rust argümandan çıkarım yapar ve SingleGen<A> olarak belirler.
-    let _t = SingleGen(A);
-    let _number = SingleGen(6);
-    let _character = SingleGen('a');
-    let _option = SingleGen(true);
+    // 3. Implicit Parametre Belirtme (Implicit Type Parameter): Derleyici, argümandan yola çıkarak T tipini tahmin eder ve bunu kullanır.
+    let _t = SingleGen(A); // Tip A olarak çıkarım yapıldı.
+    let _number = SingleGen(6); // Tip i32 olarak çıkarım yapıldı.
+
+    // Farklı tiplerle kullanım: Genel yapımızın esnekliğini gösterir.
+    let _character_wrapper = SingleGen('a'); 
+    let _option_wrapper = SingleGen(true);
 }

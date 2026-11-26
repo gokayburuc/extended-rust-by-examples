@@ -1,29 +1,42 @@
+// ============================================================
+// KONU     : İteratörler ile Kontrol (Iterator::any())
+// KAYNAK   : https://doc.rust-lang.org/book/ch16-2-iterators.html#iterator-methods
+// AÇIKLAMA : Bu dosya, bir koleksiyon üzerinde belirli bir koşulun sağlanıp 
+//            sağlanmadığını kontrol eden `any()` metodunu kullanmayı gösterir. 
+//            Bu metot, tüm elemanları tek tek kontrol eder ve ilk eşleşmeyi bulduğu anda durur (short-circuiting).
+// ============================================================
+
 pub fn execute_iterator_any() {
     let first_vector = vec![1, 2, 3];
     let second_vector = vec![1, 2, 3];
 
-    // WARN:  iter().any() ifadesi &i32 getirdiği için bu ifadeyi daha sonra i32'ye
+    println!("--- Vektör Üzerinde 'any()' ---");
+    // .iter().any(|&x| x == 2): Bu, veriyi &i32 olarak yakalar (referans). 
+    // Lambda fonksiyonu (&x) ile elemana erişilir ve bir boolean değer döndürülür.
     println!(
-        "2 in first_vector: {}",
+        "first_vector'da 2 var mı? {}", // Sonuç: true/false
         first_vector.iter().any(|&x| x == 2)
     );
 
-    // WARN:  into_iter().any() ifadesi doğrudan i32 getirir desctrure gerektirmez
+    // .into_iter().any(|x| x == 2): Bu sefer sahiplik (ownership) geçilir, bu yüzden eleman doğrudan tip olarak alınır (x).
     println!(
-        "2 in second_vector: {}",
+        "second_vector'da 2 var mı? {}", // Sonuç: true/false
         second_vector.into_iter().any(|x| x == 2)
     );
 
-    println!("First vector len: {}", first_vector.len());
+    // Vektörün uzunluğunu kontrol etmek için sadece .len() kullanmak daha yaygındır, ancak bu da bir örnek olarak bırakılmıştır.
+    println!("\nfirst_vector eleman sayısı: {}", first_vector.len());
 
-    println!("First element of first_vector is: {}", first_vector[0]);
-
+    println!("--- Dizi Üzerinde 'any()' ---");
+    // Diziler üzerinde iterasyon yapılırken de aynı prensipler geçerlidir.
     let first_array = [1, 2, 3];
     let second_array = [4, 5, 6];
 
-    println!("2 in first_array: {}", first_array.iter().any(|&x| x == 2));
+    // İlk dizide (referansla) kontrol.
+    println!("first_array'de 2 var mı? {}", first_array.iter().any(|&x| x == 2));
+    // İkinci dizide (sahiplikle/copy ile - çünkü i32 kopyalanabilir) kontrol.
     println!(
-        "2 in second_array: {}",
+        "second_array'de 2 var mı? {}",
         second_array.into_iter().any(|x| x == 2)
     );
 }

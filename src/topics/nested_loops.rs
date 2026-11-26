@@ -1,19 +1,30 @@
-#![allow(unreachable_code, unused_labels)]
+// ============================================================
+// KONU     : İç İçe Döngüler ve Etiketler (Nested Loops & Labels)
+// KAYNAK   : https://doc.rust-lang.org/book/ch6-4-loops.html#loop-labels
+// AÇIKLAMA : Bu dosya, iç içe geçmiş döngü yapılarını gösterir. 
+//            Bazen bir döngünün içinde hangi döngüyü kontrol ettiğimizi belirtmek için 'etiketler' (labels) kullanmamız gerekir.
+// ============================================================
+
+#![allow(unreachable_code)] // Bu örnekte ulaşılmaz kodlar olabileceği için uyarıları kapatıyoruz.
 pub fn execute_nested_loop() {
-    // NOTE:  usage of label
-    'outer: loop {
-        println!("Entered the outer loop");
+    println!("--- İç İçe Döngü Yapısı Başlıyor ---");
 
-        // NOTE:  another label
-        'inner: loop {
-            println!("Entered the inner loop");
+    // Etiket Kullanımı ('outer:'): 'label' ile döngünün kapsamına bir isim verilir (outer).
+    'outer: loop { 
+        println!("\n[Outer Loop]: Outer döngüsüne girildi."); // Her dış döngü adımında bu yazılır.
 
-            // WARN: 'label must be passed to the break / continue statement
-            break 'outer;
+        // Etiket Kullanımı ('inner:'): İç içe döngüye de bir etiket verilebilir.
+        'inner: loop { 
+            println!("  [Inner Loop]: Inner döngüye girildi.");
+
+            // break 'outer; : Hangi döngüyü kontrol etmek istediğimizi belirtmek için etiketi kullanırız.
+            break 'outer; // Bu komut, anında dıştaki (outer) döngüden çıkar.
         }
 
-        println!("This ppoint will never be reached");
+        // NOT: Yukarıdaki `break 'outer` ifadesi nedeniyle, bu satıra asla ulaşılamaz.
+        println!("Bu nokta hiçbir zaman ulaşılmayacak!"); 
     }
 
-    println!("Exited the outer loop");
+    println!("\n--- Outer Döngüsü Sonlandı ---");
+    println!("Etiket kullanımı sayesinde dış döngüden başarıyla çıkıldı.");
 }

@@ -1,63 +1,80 @@
-#![allow(unused_variables)]
-#![allow(dead_code)]
+// ============================================================
+// KONU     : if let İfadesi (if let)
+// KAYNAK   : https://doc.rust-lang.org/book/ch6-8-match.html#iflet
+// AÇIKLAMA : Bu dosya, `if let` yapısını kullanmayı gösterir. 
+//            Bu yapı, yalnızca bir değeri belirli bir desen eşleşmesi sağladığı sürece 
+//            bir kod bloğunu çalıştırmak istediğimiz durumlarda çok kullanışlıdır. 
+//            'match' ifadesinin daha temiz ve kısası bir alternatifidir.
+// ============================================================
+
+// Örnek Enum tanımlamaları
+enum Foo { // 'Foo' adlı bir enum tanımlanır, farklı durumları temsil eder.
+    Bar,     // Parametresiz varyant 1.
+    Baz,     // Parametresiz varyant 2.
+    Qux(u32), // Bir tamsayı değeri taşıyan (tuple) varyant.
+}
+
 pub fn execute_iflet() {
-    // TODO: Some(T) -> Burada `Some(T)` türünde bir `Option` örneği oluşturulmalı.
-    let number = Some(7); // `number` değişkenine `Some(7)` atanmış, yani bir değer içeriyor.
+    // --- Option<T> ile Kullanım ---
+    // Bu yapıda bir değerin varlığı kontrol edilir ve varsa, o değer 'i' değişkenine bağlanır.
+    let number: Option<i32> = Some(7); // Başarılı bir örnek (Some değeri).
 
-    // TODO: Option<> -> Burada `Option` türünde değişkenler tanımlanmalı.
-    let letter: Option<i32> = None; // `letter` değişkeni `None` olarak başlatıldı, yani hiçbir değer içermiyor.
-    let emoticon: Option<i32> = None; // `emoticon` değişkeni de `None` olarak başlatıldı.
-
-    // `number` değişkeni `Some(i)` ile eşleşirse, `i` değeri yazdırılır.
+    // if let Some(i) = number: Sadece 'number' Some olduğunda bu blok çalışır.
     if let Some(i) = number {
-        println!("Matched {:?}!", i); // Çıktı: "Matched 7!"
+        println!("Değer bulundu ve eşleşti! Değeri: {}", i); // Çıktı: 7
     }
 
-    // `letter` değişkeni `Some(i)` ile eşleşmezse, else bloğu çalışır.
+    // if let None = letter: Eğer değer 'None' ise (hiçbir şey yoksa), bu blok çalışır.
+    let letter: Option<i32> = None;
     if let Some(i) = letter {
-        println!("Matched {:?}", i);
+        println!("Bu satıra ulaşılamaz.");
     } else {
-        println!("Didn't match a number. Let's go with a letter"); // Çıktı: "Didn't match a number. Let's go with a letter"
+        // Else bloğu, if let'in alternatif akışını sağlar.
+        println!("Değer yok (None). Alternatif mesaj veriliyor!"); 
     }
 
-    let i_like_letters = false; // `i_like_letters` değişkeni `false` olarak ayarlandı.
+    // --- Bool Değeri ile Kullanım ---
+    let i_like_letters: bool = false; // Test etmek için yanlış bir değer atandı.
 
-    // `emoticon` değişkeni `Some(i)` ile eşleşmezse, `i_like_letters` kontrol edilir.
-    if let Some(i) = emoticon {
-        println!("Matched {:?}", i);
+    // if let Some(i) = emoticon: Eğer 'emoticon' değeri Some olsaydı çalışırdı, ama None olduğu için else bloğu çalışır.
+    if let Some(i) = None {
+        println!("Bu satıra ulaşılamaz.");
     } else if i_like_letters {
-        println!("Didn't match a number. Let's go with a letter");
+        // Bu koşul yalnızca `i_like_letters` true ise çalışır.
+        println!("Harfleri seviyorum!");
     } else {
-        println!("I don't like letters. Let's go with an emoticon :)!"); // Çıktı: "I don't like letters. Let's go with an emoticon :)!"
+        // Hem 'emoticon' None olduğu hem de 'i_like_letters' false olduğu için burası çalışır.
+        println!("Ne harfler ne de emojiler sebebiyle bir mesaj verilemiyor.");
     }
 }
 
-enum Foo {
-    Bar,
-    Baz,
-    Qux(u32),
-}
-
+/// Enum varyantlarına özel koşullu kontrol yapma örneği (Guard ile birlikte kullanılabilir).
 pub fn execute_if_let_second() {
+    // Yapı örnekleri oluşturulur.
     let a = Foo::Bar;
     let b = Foo::Baz;
     let c = Foo::Qux(100);
 
-    // if with let Foo::Bar checks
+    println!("\n--- Enum ile if let ---");
+
+    // 1. Basit Eşleştirme: Sadece varyantın adını kontrol eder.
     if let Foo::Bar = a {
-        println!("a is foobar");
+        println!("a, Bar varyantıdır."); // Bu çalışır çünkü 'a' gerçekten bir Foo::Bar tipidir.
     }
 
-    // WARN: this will print no value
+    // WARN: Eğer bu blokta sadece `if let Foo::Bar` yazılırsa ve 'b' farklı bir şeyse (Baz), 
+    // derleyici hata verir, çünkü b kesinlikle Bar olmadığını bilir. Bu yüzden `if let` kullanmak güvenlidir.
     if let Foo::Bar = b {
-        println!("b is foobar");
+        println!("Bu satıra ulaşılmaz.");
     }
 
+    // Tuple ile eşleştirme: Değeri yakalayıp bir değişken adı (value) verilir.
     if let Foo::Qux(value) = c {
-        println!("c is {}", value);
+        println!("c, Qux varyantıdır ve değeri: {}", value); // 'value' değişkeni artık 100 değerini tutar.
     }
 
+    // Pattern Guard kullanımı: hem desen eşleşmesi yapılır hem de ek koşul kontrol edilir.
     if let Foo::Qux(_value @ 100) = c {
-        println!("c is one hundred");
+        println!("c, tam olarak 100 değeri taşıyor."); // Bu blok çalışır.
     }
 }
